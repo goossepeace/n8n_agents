@@ -1,0 +1,161 @@
+{
+  "name": "Embedding vectors into a DB",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "146bb06b-b830-42a4-a94c-739451da4b16",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "10jBnqfI37FFMaiCPA3-cdR8E4LU1rvBQ",
+          "mode": "list",
+          "cachedResultName": "AI Engineering Building Applications with Foundation Models .pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/10jBnqfI37FFMaiCPA3-cdR8E4LU1rvBQ/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "310672d0-18a7-491c-ae7f-29e634a5229b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ynuSNACBAye8cWSP",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "gemini_embedding",
+          "mode": "list",
+          "cachedResultName": "gemini_embedding"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        0
+      ],
+      "id": "06057233-6518-46ca-9d1d-2727a2523332",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "6LtdJWXG7ZXvCWi4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        192
+      ],
+      "id": "c30f1e14-eb67-47c4-bc88-e23ca9625650",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "af3zMUPz4ODMQYrs",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "options": {
+          "splitPages": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        208
+      ],
+      "id": "aacf5417-2f55-4fee-a7c6-a4927a57722c",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a8337e69-26ba-4ca1-bf4c-c8091f66faa6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e3d6a6b4e415cf95f975302efd2226e795570c9e1bc16ec0506ccff6708ab24"
+  },
+  "id": "CvN3xHO6sRDY0S4w",
+  "tags": []
+}
